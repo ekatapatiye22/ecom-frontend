@@ -21,8 +21,8 @@ function Home() {
    }, [])
 
   return (
-    <div className='overflow-x-hidden relative top-[70px]'>
-      <div className= 'w-screen h-[calc(100vh-70px)] bg-gradient-to-l from-[#141414] to-[#0c2025]'>
+    <div className='overflow-x-hidden relative min-h-screen'>
+      <div className='h-screen bg-gradient-to-l from-[#141414] to-[#0c2025] pt-[70px]'>
        <Background heroCount={heroCount}/>
        <Hero
        heroCount={heroCount} 

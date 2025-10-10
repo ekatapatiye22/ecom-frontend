@@ -1,134 +1,219 @@
-import React, { useContext, useState } from 'react'
-import logo from '../assets/logo.png'
-import { IoSearchCircleOutline } from "react-icons/io5";
+import React, { useContext, useState, useRef, useEffect } from 'react';
+import logo from '../assets/logo.png';
+import { IoSearch, IoHomeSharp } from "react-icons/io5";
 import { FaUser } from "react-icons/fa";
 import { HiMiniShoppingCart } from "react-icons/hi2";
+import { BsCollection } from "react-icons/bs";
+
 import { userDataContext } from '../context/UserContext';
-import { IoSearchCircleSharp } from "react-icons/io5";
 import { useNavigate } from 'react-router-dom';
 import { authDataContext } from '../context/AuthContext';
+import { CartContext } from '../context/CartContext';
 import axios from 'axios';
-import { IoHomeSharp } from "react-icons/io5";
-import { BsCollection } from "react-icons/bs";
-import { BiSolidContact } from "react-icons/bi";
-
 
 function Nav() {
+  const { userData, setUserData } = useContext(userDataContext);
+  const { cart, setCart } = useContext(CartContext);
+  const { serverUrl, logout } = useContext(authDataContext);
 
-  let {getCurrentUser, userData} = useContext(userDataContext)
+  const [showSearch, setShowSearch] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [showProfile, setShowProfile] = useState(false);
 
-  let {serverUrl} = useContext(authDataContext)
+  const navigate = useNavigate();
+  const profileIconContainerRef = useRef(null);
+  const profileDropdownRef = useRef(null);
+  const searchContainerRef = useRef(null);
 
-  let[showSearch, setShowSearch] = useState(false)
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        showProfile &&
+        profileDropdownRef.current &&
+        !profileDropdownRef.current.contains(event.target) &&
+        profileIconContainerRef.current &&
+        !profileIconContainerRef.current.contains(event.target)
+      ) {
+        setShowProfile(false);
+      }
+    }
 
-    let[showProfile, setShowProfile] = useState(false)
-
-    let navigate = useNavigate()
-
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showProfile]);
 
     const handleLogout = async () => {
       try {
-        const result = await axios.get (serverUrl + "/api/auth/logout", {withCredentials:true })
-        console.log(result.data)
-        getCurrentUser()
+        await axios.get (serverUrl + "/api/auth/logout", {withCredentials:true })
+        logout();
+        setUserData(null)
+        setCart([]) // Clear the cart
+        navigate('/');
       } catch (error) {
         console.log(error)
       }
       
     }
 
+  const handleSearch = (e) => {
+    if (e.key === 'Enter' && searchTerm.trim() !== '') {
+      navigate(`/collections?q=${searchTerm}`);
+      setShowSearch(false);
+      setSearchTerm('');
+    }
+  };
 
   return (
-    <div className='w-[100vw] h-[70px] bg-[#ecfafaec] z-10 fixed top-0 flex items-center justify-between px-[30px] shadow-md shadow-black '>
+    <div className='w-full h-[70px] bg-[#ecfafaec] fixed top-0 z-10 shadow-md shadow-black flex items-center justify-between px-[30px]'>
       
-      <div className='w-[18%] flex items-center justify-start gap-[10px]'>
-    <img 
-        src={logo} 
-        alt="BuzzleBee Logo" 
-        className='w-[60px] h-[60px] object-contain rounded-lg p-2 bg-gray-100 shadow-xl 
-                   transform transition duration-200 hover:scale-[1.02]' 
-    />
-    <h1 className='text-[25px] text-black font-sans font-semibold'> 
-        BuzzleBee 
-    </h1>
-</div>
-      <div className='w-[65%] hidden md:flex justify-center'>
-        <ul className='flex items-center justify-center gap-[12px] text-white'>
-          <li className='text-[15px] hover:bg-slate-500 cursor-pointer bg-[#000000c9] py-[10px] px-[15px] rounded-2xl'>HOME</li>
-          <li className='text-[15px] hover:bg-slate-500 cursor-pointer bg-[#000000c9] py-[10px] px-[15px] rounded-2xl'>COLLECTIONS</li>
-          <li className='text-[15px] hover:bg-slate-500 cursor-pointer bg-[#000000c9] py-[10px] px-[15px] rounded-2xl'>ABOUT</li>
-          <li className='text-[15px] hover:bg-slate-500 cursor-pointer bg-[#000000c9] py-[10px] px-[15px] rounded-2xl'>CONTACT</li>
-        </ul>
-
+      {/* Logo - Added onClick handler here */}
+      <div 
+        className='flex items-center gap-[10px] cursor-pointer' 
+        onClick={() => navigate('/')} // Redirects to home page
+      >
+        <img
+          src={logo}
+          alt="BuzzleBee Logo"
+          className='w-[60px] h-[60px] object-contain rounded-lg p-2 bg-gray-100 shadow-xl transform transition duration-200 hover:scale-[1.02]'
+        />
+        <h1 className='text-[25px] text-black font-sans font-semibold'>BuzzleBee</h1>
       </div>
 
-     <div className='w-[17%] flex items-center justify-end gap-[20px]'>
-      { !showSearch && <IoSearchCircleOutline className='w-[38px] h-[38px] text-[#000000] cursor-pointer' onClick={()=>setShowSearch(prev=>!prev)}/>}
-      { showSearch && <IoSearchCircleSharp className='w-[38px] h-[38px] text-[#000000] cursor-pointer' onClick={()=>setShowSearch(prev=>!prev)}/>}
-
-   
-    {!userData &&  <FaUser className='w-[30px] h-[30px] text-[#000000] cursor-pointer' onClick={()=>setShowProfile(prev=>!prev )}/>}
-
-    {userData && <div className='w-[30px] h-[30px] bg-[#080808] text-[white] rounded-full flex items-center justify-center cursor-pointer' onClick={()=>setShowProfile(prev=>!prev )}>{userData?.name?.slice(0,1)}</div>}
-    
-   
-    <div className='relative cursor-pointer'> 
-        <HiMiniShoppingCart className='w-[30px] h-[30px] text-[#000000] hidden md:block'/>
-        
-        
-        <p className='absolute w-[18px] h-[18px] justify-center items-center 
-                      bg-black text-white rounded-full text-[9px] 
-                      top-[-8px] right-[-10px]  hidden md:flex'> 
-            10
-        </p>
-    </div>
-</div>
-    
-   {showSearch && <div className='w-[100%] h-[80px] bg-[#d8f6f9dd] absolute top-[100%] left-[0] right-[0] flex items-center justify-center'>
-
-    <input type="text" className='w-[50%] h-[60%] bg-[#233533] rounded-[30px] px-[50px] placeholder:text-white text-[white] text-[18px]' placeholder='Search here.'/>
-    
-    </div>}
-
-   { showProfile && <div className='absolute w-[220px] h-[150px] bg-[#000000d7] top-[110%] right-[4%] border-[1px] border-[#aaa9a9] rounded-[10px] z-10 '>
-
-      <ul className='w-[100%] h-[100%] flex items-start justify-around flex-col text-[17px] py-[10px] text-[white] '>
-
-        {!userData && <li className='w-[100%] hover:bg-[#2f2f2f] px-[15px] py-[10px] cursor-pointer' onClick={()=>{
-          navigate("/login"); setShowProfile(false)
-        }}>Login</li>}
-        <li className='w-[100%] hover:bg-[#2f2f2f] px-[15px] py-[10px] cursor-pointer'>Orders</li>
-        <li className='w-[100%] hover:bg-[#2f2f2f] px-[15px] py-[10px] cursor-pointer'>About</li>
-        {userData && <li className='w-[100%] hover:bg-[#2f2f2f] px-[15px] py-[10px] cursor-pointer'onClick={()=>{handleLogout();setShowProfile(false) }}> Logout </li>}
-
-      </ul>
-
-    </div>}
-
-    <div className='w-[100vw] h-[90px] flex items-center justify-between px-[20px] fixed bottom-[0] left-[0] bg-[#191818] md:hidden text-[12px]'>
-
-        <button className='text-[white] flex items-center justify-center flex-col gap-[2px]'><IoHomeSharp className='w-[25px] h-[25px] text-[white] md:hidden' />
-          Home
+      {/* Center Menu */}
+      <div className='hidden md:flex gap-[12px]'>
+        <button
+          className='text-[15px] bg-[#000000c9] py-[10px] px-[15px] rounded-2xl hover:bg-slate-500 text-white'
+          onClick={() => navigate('/')}
+        >
+          HOME
         </button>
-
-        <button className='text-[white] flex items-center justify-center flex-col gap-[2px]'><BsCollection className='w-[25px] h-[25px] text-[white] md:hidden'/>
-           Collections
+        <button
+          className='text-[15px] bg-[#000000c9] py-[10px] px-[15px] rounded-2xl hover:bg-slate-500 text-white'
+          onClick={() => navigate('/collections')}
+        >
+          COLLECTIONS
         </button>
+      </div>
 
-        <button className='text-[white] flex items-center justify-center flex-col gap-[2px]'><BiSolidContact className='w-[25px] h-[25px] text-[white] md:hidden'/>
-           Contact
+      {/* Right Icons */}
+      <div className='flex items-center gap-[20px]'>
+        {/* Search */}
+        <div
+          className='relative flex items-center'
+          ref={searchContainerRef}
+          onMouseEnter={() => setShowSearch(true)}
+          onMouseLeave={() => setShowSearch(false)}
+        >
+          {/* Search Input Container */}
+          <div
+            className={`flex items-center bg-[#233533] rounded-[30px] transition-all duration-300 ease-in-out h-[40px] ${showSearch ? 'w-64 pl-4 pr-10' : 'w-10'}`}
+          >
+            <input
+              type="text"
+              placeholder="Search here..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={handleSearch}
+              className={`bg-transparent text-white placeholder-white outline-none w-full transition-opacity duration-300 ${showSearch ? 'opacity-100' : 'opacity-0'}`}
+            />
+          </div>
+
+          {/* Corrected Search Icon Positioning */}
+          <IoSearch 
+            className={`absolute w-[25px] h-[25px] text-white cursor-pointer transition-all duration-300 ${
+              showSearch 
+                ? 'right-2' // Position to the right when expanded
+                : 'left-1/2 -translate-x-1/2' // Center it when collapsed
+            }`} 
+          />
+        </div>
+
+        {/* User */}
+        <div ref={profileIconContainerRef}>
+          {!userData ? (
+            <FaUser
+              className='w-[30px] h-[30px] text-[#000] cursor-pointer'
+              onClick={() => setShowProfile(prev => !prev)}
+            />
+          ) : (
+            <div
+              className='w-[30px] h-[30px] bg-[#080808] text-white rounded-full flex items-center justify-center cursor-pointer'
+              onClick={() => setShowProfile(prev => !prev)}
+            >
+              {userData?.name?.slice(0, 1)}
+            </div>
+          )}
+        </div>
+
+        {/* Cart */}
+        <div className='relative cursor-pointer' onClick={() => navigate('/cart')}>
+          <HiMiniShoppingCart className='w-[30px] h-[30px] text-[#000]' />
+          {cart.length > 0 && (
+            <span className='absolute -top-2 -right-2 w-[18px] h-[18px] flex items-center justify-center bg-red-500 text-white rounded-full text-[9px]'>
+              {cart.length}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Profile Dropdown */}
+      {showProfile && (
+        <div
+          ref={profileDropdownRef}
+          className='absolute top-[70px] right-[30px] w-[220px] bg-[#000000d7] border border-[#aaa9a9] rounded-[10px] z-10'
+        >
+          <ul className='flex flex-col py-[10px] text-white text-[17px]'>
+            {userData && <li className='px-[15px] py-[10px] font-semibold'>{userData.name}</li>}
+            {!userData && (
+              <li
+                className='px-[15px] py-[10px] hover:bg-[#2f2f2f] cursor-pointer'
+                onClick={() => { navigate('/login'); setShowProfile(false); }}
+              >
+                Login
+              </li>
+            )}
+            {userData && (
+              <>
+                <li
+                  className='px-[15px] py-[10px] hover:bg-[#2f2f2f] cursor-pointer'
+                  onClick={() => { navigate('/orders'); setShowProfile(false); }}
+                >
+                  Orders
+                </li>
+                <li
+                  className='px-[15px] py-[10px] hover:bg-[#2f2f2f] cursor-pointer'
+                  onClick={() => { handleLogout(); setShowProfile(false); }}
+                >
+                  Logout
+                </li>
+              </>
+            )}
+          </ul>
+        </div>
+      )}
+
+      {/* Mobile Bottom Menu */}
+      <div className='w-full h-[90px] flex items-center justify-around px-[20px] fixed bottom-0 left-0 bg-[#191818] md:hidden text-[12px]'>
+        <button className='flex flex-col items-center text-white gap-[2px]' onClick={() => navigate('/')}>
+          <IoHomeSharp className='w-[25px] h-[25px]' /> Home
         </button>
-
-        <button className='text-[white] flex items-center justify-center flex-col gap-[2px]'><HiMiniShoppingCart className='w-[25px] h-[25px] text-[white] md:hidden' />
-           Cart
-        </button> 
-
-
-
+        <button className='flex flex-col items-center text-white gap-[2px]' onClick={() => navigate('/collections')}>
+          <BsCollection className='w-[25px] h-[25px]' /> Collections
+        </button>
+        <button className='relative flex flex-col items-center text-white gap-[2px]' onClick={() => navigate('/cart')}>
+          <HiMiniShoppingCart className='w-[25px] h-[25px]' />
+          {cart.length > 0 && (
+            <span className='absolute -top-1 -right-1 w-[18px] h-[18px] flex items-center justify-center bg-red-500 text-white rounded-full text-[9px]'>
+              {cart.length}
+            </span>
+          )}
+          Cart
+        </button>
+      </div>
     </div>
-
-    </div>
-  )
+  );
 }
 
-export default Nav
+export default Nav;

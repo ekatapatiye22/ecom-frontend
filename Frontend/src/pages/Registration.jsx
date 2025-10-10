@@ -17,10 +17,11 @@ function Registration() {
 
   let [show, setShow] = React.useState(false);
 
-  let {serverUrl} = useContext(authDataContext);
+  let {serverUrl, login} = useContext(authDataContext);
   let [name,setName] = useState("");
   let [email,setEmail] = useState("");
   let [password,setPassword] = useState(""); 
+  let [error, setError] = useState("");
   let { setUserData } = useContext(userDataContext)
 
 
@@ -36,6 +37,7 @@ function Registration() {
         password,
       }, {withCredentials: true}); // Corrected withCredentials syntax
       setUserData(result.data);
+      login(); // Call login to set auth state
       navigate("/")
 
       console.log(result.data);
@@ -43,7 +45,7 @@ function Registration() {
     } 
     // FIX 1: Corrected console.log typo (error instead of err or)
     catch (error){
-      console.log("Signup failed", error);
+      setError(error.response.data.message);
     }
   // FIX 2: Closing brace for the handleSignup function
   };
@@ -58,6 +60,7 @@ function Registration() {
       
       const result = await axios.post(`${serverUrl}/api/auth/googleregister`,{name,email}, {withCredentials: true}); 
       setUserData(result.data);
+      login(); // Call login to set auth state
       navigate("/")
     }
     catch (error) {
@@ -92,16 +95,17 @@ function Registration() {
         <div className='w-[40%] h-[1px] bg-[#96969635]'></div>
         </div>
         <div className='w-[90%] h-[400px] flex flex-col items-center justify-centre gap-[15px] relative'>
-          <input type='text' className='w-[100%] h-[50px] border-[2px] border-[#96969635] backdrop:blur-sm rounded-lg shadow-lg bg-transparent placeholder-[#ffffffc7] px-[20px] font-semibold'placeholder='Username'required onChange={(e)=>setName(e.target.value)} value={name} ></input>
+          <input type='text' className='w-[100%] h-[50px] border-[2px] border-[#96969635] backdrop:blur-sm rounded-lg shadow-lg bg-transparent placeholder-[#ffffffc7] px-[20px] font-semibold'placeholder='Username'required onChange={(e)=>{setName(e.target.value); setError("");}} value={name} ></input>
 
-          <input type='text' className='w-[100%] h-[50px] border-[2px] border-[#96969635] backdrop:blur-sm rounded-lg shadow-lg bg-transparent placeholder-[#ffffffc7] px-[20px] font-semibold'placeholder='Email'required onChange={(e)=>setEmail(e.target.value)} value={email}></input>
+          <input type='text' className='w-[100%] h-[50px] border-[2px] border-[#96969635] backdrop:blur-sm rounded-lg shadow-lg bg-transparent placeholder-[#ffffffc7] px-[20px] font-semibold'placeholder='Email'required onChange={(e)=>{setEmail(e.target.value); setError("");}} value={email}></input>
 
-          <input type={show?"text":"password"} className='w-[100%] h-[50px] border-[2px] border-[#96969635] backdrop:blur-sm rounded-lg shadow-lg bg-transparent placeholder-[#ffffffc7] px-[20px] font-semibold' placeholder='Password'required onChange={(e)=>setPassword (e.target.value)} value={password }></input>
+          <input type={show?"text":"password"} className='w-[100%] h-[50px] border-[2px] border-[#96969635] backdrop:blur-sm rounded-lg shadow-lg bg-transparent placeholder-[#ffffffc7] px-[20px] font-semibold' placeholder='Password'required onChange={(e)=>{setPassword(e.target.value); setError("");}} value={password }></input>
 
           <IoEyeOutline className='w-[20px] h-[20px] cursor-pointer absolute right-[5%] top-[145px]' onClick={() => setShow(prev => !prev)} />          {show && <IoEyeOffOutline className='w-[20px] h-[20px] cursor-pointer absolute right-[5%] top-[145px]'onClick={() => setShow(prev => !prev)}/>}
 
 
 
+          {error && <p className='text-red-500'>{error}</p>}
           <button type='submit' className='w-[100%] h-[50px] bg-[#6060f5] rounded-lg flex items-center justify-center mt-[20px] text-[17px] font-semibold hover:bg-[#5050e4] duration-300 cursor-pointer'>
           Create Account 
           </button>

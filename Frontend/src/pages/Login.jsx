@@ -16,8 +16,9 @@ function Login() {
 
   let [email,setEmail] = useState("");
   let [password,setPassword] = useState(""); 
+  let [error, setError] = useState("");
 
-  let {serverUrl} = useContext(authDataContext);
+  let {serverUrl, login} = useContext(authDataContext);
   let { setUserData } = useContext(userDataContext)
 
   let navigate = useNavigate();
@@ -31,12 +32,13 @@ function Login() {
         password,
       }, {withCredentials: true}); 
       setUserData(result.data);
+      login();
       navigate("/")
      }
      catch (error){
-      console.log("Login failed", error);   
-    } // SYNTAX FIX: Closing brace for handleLogin's try/catch block
-  }; // SYNTAX FIX: Closing brace for the handleLogin function
+      setError(error.response.data.message);
+    } 
+  }; 
 
 
  const googlelogin = async() => {
@@ -48,6 +50,7 @@ function Login() {
       
       const result = await axios.post(`${serverUrl}/api/auth/googlelogin`,{name,email}, {withCredentials: true}); 
       setUserData(result.data);
+      login();
       navigate("/")
     }
     catch (error) {
@@ -85,9 +88,9 @@ function Login() {
           
           
 
-          <input type='text' className='w-[100%] h-[50px] border-[2px] border-[#96969635] backdrop:blur-sm rounded-lg shadow-lg bg-transparent placeholder-[#ffffffc7] px-[20px] font-semibold'placeholder='Email'required onChange={(e)=>setEmail(e.target.value)} value={email} ></input>
+          <input type='text' className='w-[100%] h-[50px] border-[2px] border-[#96969635] backdrop:blur-sm rounded-lg shadow-lg bg-transparent placeholder-[#ffffffc7] px-[20px] font-semibold'placeholder='Email'required onChange={(e)=>{setEmail(e.target.value); setError("");}} value={email} ></input>
 
-          <input type={show ? "text" : "password"} className='w-[100%] h-[50px] border-[2px] border-[#96969635] backdrop:blur-sm rounded-lg shadow-lg bg-transparent placeholder-[#ffffffc7] px-[20px] font-semibold' placeholder='Password'required onChange={(e)=>setPassword(e.target.value)} value={password}></input>
+          <input type={show ? "text" : "password"} className='w-[100%] h-[50px] border-[2px] border-[#96969635] backdrop:blur-sm rounded-lg shadow-lg bg-transparent placeholder-[#ffffffc7] px-[20px] font-semibold' placeholder='Password'required onChange={(e)=>{setPassword(e.target.value); setError("");}} value={password}></input>
 
          
           {!show ? (
@@ -102,6 +105,7 @@ function Login() {
             />
           )}
 
+          {error && <p className='text-red-500'>{error}</p>}
           <button type="submit" className='w-[100%] h-[50px] bg-[#6060f5] rounded-lg flex items-center justify-center mt-[20px] text-[17px] font-semibold hover:bg-[#5050e4] duration-300 cursor-pointer'>
             Login 
           </button>

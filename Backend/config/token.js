@@ -10,4 +10,14 @@ export const genToken = async (userId) => {
     } 
 };
 
+export const genToken1 = async (email) => {
+    try {
+        let token = await jwt.sign({ id: email }, process.env.JWT_SECRET, { expiresIn: '10d' });
+        return token;
+    } catch (error) {
+        console.error('Token generation failed:', error);
+        throw new Error("Token creation failed"); 
+    } 
+};
+
 

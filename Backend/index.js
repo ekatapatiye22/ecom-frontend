@@ -5,6 +5,9 @@ import cookieParser from "cookie-parser";
 import authRoutes from "./routes/authRoutes.js";
 import cors from "cors";
 import userRoutes from "./routes/userRoutes.js";
+import productRoutes from "./routes/productRoutes.js";
+import paymentRoutes from "./routes/paymentRoutes.js";
+import orderRoutes from "./routes/orderRoutes.js"; // New import
 
 
 dotenv.config();
@@ -27,7 +30,7 @@ app.use((req, res, next) => {
 });
 
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: ["http://localhost:5173", "http://localhost:5174"],
     credentials: true 
 }))
 
@@ -39,7 +42,11 @@ app.use("/api/auth", authRoutes);
 
 app.use("/api/user", userRoutes); 
 
+app.use("/api/products", productRoutes);
 
+app.use("/api/payment", paymentRoutes);
+
+app.use("/api/orders", orderRoutes); // New route registration
 
 
 app.listen(port, () => {

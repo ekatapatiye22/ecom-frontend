@@ -5,6 +5,7 @@ import App from './App.jsx'
 import { BrowserRouter } from 'react-router-dom'
 import AuthContext from "./context/AuthContext.jsx";
 import UserContext from './context/UserContext.jsx'
+import { CartProvider } from './context/CartContext.jsx';
 
 
 createRoot(document.getElementById('root')).render(
@@ -12,7 +13,9 @@ createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <AuthContext>
       <UserContext>
-      <App />
+        <CartProvider>
+          <App />
+        </CartProvider>
       </UserContext>
     </AuthContext>
   </BrowserRouter>  
